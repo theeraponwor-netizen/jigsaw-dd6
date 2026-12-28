@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <!-- PWA-ready meta tags for native mobile app feel -->
+    <meta name="theme-color" content="#7C3AED">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="To-do List">
+    <title>To-do List (แอปจดบันทึกงาน) - นายธีรพล วรสาร</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        /* Base typography and smooth rendering */
+        * {
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            font-family: 'Prompt', sans-serif;
+            background: linear-gradient(135deg, #e0e7ff 0%, #f4f7fe 50%, #fce7f3 100%);
+            color: #1e293b;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Mobile App Shell */
+        .app-shell {
+            background-color: #F4F7FE;
+            height: 100dvh;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Desktop centered smartphone frame */
+        @media (min-width: 640px) {
+            body {
+                min-height: 100vh;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 1.5rem;
+            }
+            .app-shell {
+                max-width: 430px;
+                height: min(880px, 94vh);
+                border-radius: 2.75rem;
+                box-shadow: 0 30px 70px -15px rgba(79, 70, 229, 0.25), 0 0 0 10px #1e293b, 0 0 0 12px #334155;
+            }
+        }
+
+        /* Hide scrollbars inside scrollable app area for native look */
+        .app-scroll {
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+        .app-scroll::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Playful gradients */
+        .grad-purple-pink {
+            background: linear-gradient(135deg, #7C3AED 0%, #C026D3 55%, #EC4899 100%);
+        }
+        .grad-teal-blue {
+            background: linear-gradient(135deg, #0D9488 0%, #0EA5E9 100%);
+        }
+        .grad-orange-yellow {
+            background: linear-gradient(135deg, #F97316 0%, #FACC15 100%);
+        }
+
+        /* Keyframe animations */
+        @keyframes slideUpSheet {
+            from {
+                transform: translateY(100%);
+                opacity: 0.6;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        @keyframes popCheck {
+            0% { transform: scale(0.8); }
+            50% { transform: scale(1.18); }
+            100% { transform: scale(1); }
+        }
+        .sheet-animate {
+            animation: slideUpSheet 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .card-animate {
+            animation: fadeIn 0.28s ease-out forwards;
+        }
+        .check-pop {
+            animation: popCheck 0.25s ease-out;
+        }
+
+        /* Safe spacing for bottom navigation + FAB */
+        .pb-nav {
+            padding-bottom: 6.5rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Mobile App Container -->
+    <div class="app-shell">
+
+        <!-- Scrollable Content Area -->
+        <div id="app-scroll-container" class="flex-1 app-scroll pb-nav">
+
+            <!-- App Header (Always visible on Home & All Tasks, compact on About) -->
+            <header class="grad-purple-pink text-white px-5 pt-6 pb-8 rounded-b-[2rem] shadow-lg relative overflow-hidden">
+                <!-- Decorative translucent circles -->
+                <div class="absolute -top-8 -right-8 w-32 h-32 rounded-full bg-white/10 pointer-events-none"></div>
+                <div class="absolute bottom-2 -left-6 w-24 h-24 rounded-full bg-white/10 pointer-events-none"></div>
+
+                <!-- Top Row: Title & Badge -->
+                <div class="relative z-10 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center shadow-inner border border-white/25">
+                            <i class="fa-solid fa-check-double text-xl text-white"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-xl font-bold leading-tight tracking-wide">To-do List</h1>
+                            <p class="text-[11px] text-purple-100 font-light">แอปจดบันทึกงาน • โดย นายธีรพล วรสาร</p>
+                        </div>
+                    </div>
+                    <div class="bg-white/20 backdrop-blur-md px-3 py-1 rounded-full text-[11px] font-medium border border-white/20 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
+                        <span>พร้อมใช้งาน</span>
+                    </div>
+                </div>
+
+                <!-- Progress Summary Card inside Header (shown on Home tab) -->
+                <div id="header-progress-card" class="relative z-10 mt-5 bg-white/15 backdrop-blur-md rounded-2xl p-4 border border-white/20 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-medium text-white/95 flex items-center gap-1.5">
+                            <i class="fa-solid fa-chart-pie text-amber-200"></i> ความคืบหน้างานของคุณ
+                        </span>
+                        <span id="progress-percent" class="text-sm font-bold text-amber-200">0%</span>
+                    </div>
+
+                    <!-- Animated Progress Bar -->
+                    <div class="w-full h-2.5 bg-black/20 rounded-full overflow-hidden mb-3.5">
+                        <div id="progress-bar-fill" class="h-full bg-gradient-to-r from-amber-300 via-yellow-200 to-emerald-300 rounded-full transition-all duration-500 ease-out" style="width: 0%;"></div>
+                    </div>
+
+                    <!-- 3 Mini Counters -->
+                    <div class="grid grid-cols-3 gap-2 text-center">
+                        <div class="bg-white/15 rounded-xl py-2 px-1">
+                            <p id="stat-total" class="text-lg font-bold leading-none">0</p>
+                            <p class="text-[10px] text-purple-100 mt-1">งานทั้งหมด</p>
+                        </div>
+                        <div class="bg-white/15 rounded-xl py-2 px-1">
+                            <p id="stat-pending" class="text-lg font-bold leading-none text-amber-200">0</p>
+                            <p class="text-[10px] text-purple-100 mt-1">กำลังทำ</p>
+                        </div>
+                        <div class="bg-white/15 rounded-xl py-2 px-1">
+                            <p id="stat-completed" class="text-lg font-bold leading-none text-emerald-200">0</p>
+                            <p class="text-[10px] text-purple-100 mt-1">เสร็จแล้ว</p>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- TAB 1: HOME (หน้าหลัก) -->
+            <main id="tab-home" class="px-4 pt-5 space-y-5">
+                <!-- Colorful Quick Stat Banner Cards -->
+                <div class="grid grid-cols-2 gap-3">
+                    <button type="button" onclick="switchTab('all', 'pending')" class="grad-orange-yellow text-white rounded-2xl p-3.5 shadow-md active:scale-95 transition text-left flex items-center justify-between">
+                        <div>
+                            <p class="text-[11px] font-medium text-white/90">รอการทำ</p>
+                            <p id="home-card-pending" class="text-2xl font-bold leading-tight">0</p>
+                        </div>
+                        <div class="w-10 h-10 rounded-xl bg-white/25 flex items-center justify-center">
+                            <i class="fa-solid fa-clock text-lg"></i>
+                        </div>
+                    </button>
+
+                    <button type="button" onclick="switchTab('all', 'completed')" class="grad-teal-blue text-white rounded-2xl p-3.5 shadow-md active:scale-95 transition text-left flex items-center justify-between">
+                        <div>
+                            <p class="text-[11px] font-medium text-white/90">ทำเสร็จแล้ว</p>
+                            <p id="home-card-completed" class="text-2xl font-bold leading-tight">0</p>
+                        </div>
+                        <div class="w-10 h-10 rounded-xl bg-white/25 flex items-center justify-center">
+                            <i class="fa-solid fa-circle-check text-lg"></i>
+                        </div>
+                    </button>
+                </div>
+
+                <!-- Quick Filter Chips -->
+                <section>
+                    <div class="flex items-center justify-between mb-2.5">
+                        <h2 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+                            <i class="fa-solid fa-bolt text-amber-500"></i> งานวันนี้และที่ใกล้ถึง
+                        </h2>
+                        <button type="button" onclick="switchTab('all', 'all')" class="text-xs font-medium text-purple-600 hover:text-purple-800">
+                            ดูทั้งหมด <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                        </button>
+                    </div>
+
+                    <div class="flex gap-2 overflow-x-auto pb-1 mb-3">
+                        <button type="button" data-home-filter="all" class="home-chip px-4 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition shadow-sm bg-purple-600 text-white">
+                            ทั้งหมด
+                        </button>
+                        <button type="button" data-home-filter="pending" class="home-chip px-4 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition bg-white text-slate-600 border border-slate-200">
+                            กำลังทำ
+                        </button>
+                        <button type="button" data-home-filter="completed" class="home-chip px-4 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition bg-white text-slate-600 border border-slate-200">
+                            เสร็จแล้ว
+                        </button>
+                    </div>
+
+                    <!-- Home Task List -->
+                    <div id="home-task-list" class="space-y-3"></div>
+
+                    <!-- Empty State for Home -->
+                    <div id="home-empty-state" class="hidden bg-white rounded-3xl p-7 text-center border border-dashed border-purple-200 shadow-sm">
+                        <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-purple-50 text-purple-500 flex items-center justify-center">
+                            <i class="fa-solid fa-wand-magic-sparkles text-2xl"></i>
+                        </div>
+                        <p class="text-sm font-semibold text-slate-700">ยังไม่มีรายการงานในหมวดนี้</p>
+                        <p class="text-xs text-slate-400 mt-1">กดปุ่ม + ด้านล่างเพื่อเพิ่มงานใหม่ได้เลย</p>
+                    </div>
+                </section>
+            </main>
+
+            <!-- TAB 2: ALL TASKS (งานทั้งหมด) -->
+            <main id="tab-all" class="hidden px-4 pt-5 space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-list-check text-purple-600"></i> รายการงานทั้งหมด
+                    </h2>
+                    <span id="all-count-badge" class="text-[11px] font-semibold bg-purple-100 text-purple-700 px-2.5 py-0.5 rounded-full">0 รายการ</span>
+                </div>
+
+                <!-- Search Bar -->
+                <div class="relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                    <input type="text" id="search-input"
+                        placeholder="ค้นหาชื่อรายการงานหรือรายละเอียด..."
+                        class="w-full pl-10 pr-9 py-2.5 rounded-2xl bg-white border border-slate-200 shadow-sm text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 transition">
+                    <button type="button" id="clear-search-btn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                        <i class="fa-solid fa-circle-xmark"></i>
+                    </button>
+                </div>
+
+                <!-- Filter Chips -->
+                <div class="flex gap-2 overflow-x-auto pb-1">
+                    <button type="button" data-all-filter="all" class="all-chip px-4 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition shadow-sm bg-purple-600 text-white">
+                        ทั้งหมด
+                    </button>
+                    <button type="button" data-all-filter="pending" class="all-chip px-4 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition bg-white text-slate-600 border border-slate-200">
+                        กำลังทำ
+                    </button>
+                    <button type="button" data-all-filter="completed" class="all-chip px-4 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition bg-white text-slate-600 border border-slate-200">
+                        เสร็จแล้ว
+                    </button>
+                </div>
+
+                <!-- Full Task List -->
+                <div id="all-task-list" class="space-y-3"></div>
+
+                <!-- Empty State for All Tasks -->
+                <div id="all-empty-state" class="hidden bg-white rounded-3xl p-8 text-center border border-dashed border-slate-300">
+                    <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-sky-50 text-sky-500 flex items-center justify-center">
+                        <i class="fa-solid fa-folder-open text-2xl"></i>
+                    </div>
+                    <p class="text-sm font-semibold text-slate-700">ไม่พบรายการงานที่ค้นหา</p>
+                    <p class="text-xs text-slate-400 mt-1">ลองเปลี่ยนคำค้นหา หรือกดปุ่ม + เพื่อสร้างงานใหม่</p>
+                </div>
+            </main>
+
+            <!-- TAB 3: ABOUT (เกี่ยวกับ - ใบงานออกแบบแอปและฐานข้อมูล) -->
+            <main id="tab-about" class="hidden px-4 pt-5 space-y-4">
+                <!-- App Profile Card -->
+                <section class="bg-white rounded-3xl p-5 shadow-sm border border-purple-100 text-center">
+                    <div class="w-16 h-16 mx-auto rounded-2xl grad-purple-pink text-white flex items-center justify-center shadow-lg mb-3">
+                        <i class="fa-solid fa-check-double text-3xl"></i>
+                    </div>
+                    <h2 class="text-lg font-bold text-slate-800">To-do List (แอปจดบันทึกงาน)</h2>
+                    <p class="text-xs text-purple-600 font-medium mt-0.5">ใบงานออกแบบแอปและฐานข้อมูล</p>
+                    <div class="mt-3 inline-flex items-center gap-2 bg-purple-50 text-purple-700 px-3.5 py-1.5 rounded-full text-xs font-medium">
+                        <i class="fa-solid fa-user-graduate"></i>
+                        <span>ผู้พัฒนา: <strong>นายธีรพล วรสาร</strong></span>
+                    </div>
+                </section>
+
+                <!-- Worksheet Info Details -->
+                <section class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 space-y-4 text-sm">
+                    <!-- Capabilities -->
+                    <div class="flex items-start gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center flex-shrink-0">
+                            <i class="fa-solid fa-star"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-slate-800 text-xs uppercase tracking-wide">ความสามารถของแอป</h3>
+                            <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">
+                                ใช้สำหรับจดบันทึกงานและสิ่งที่ต้องทำ สามารถเพิ่ม ลบ แก้ไข และทำเครื่องหมายเมื่องานเสร็จแล้วได้
+                            </p>
+                        </div>
+                    </div>
+
+                    <hr class="border-slate-100">
+
+                    <!-- Target Audience -->
+                    <div class="flex items-start gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center flex-shrink-0">
+                            <i class="fa-solid fa-users"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-slate-800 text-xs uppercase tracking-wide">ผู้ใช้งานกลุ่มเป้าหมาย</h3>
+                            <p class="text-xs text-slate-600 mt-0.5">นักเรียน นักศึกษา และบุคคลทั่วไป</p>
+                        </div>
+                    </div>
+
+                    <hr class="border-slate-100">
+
+                    <!-- Database Fields -->
+                    <div class="flex items-start gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0">
+                            <i class="fa-solid fa-database"></i>
+                        </div>
+                        <div class="w-full">
+                            <h3 class="font-bold text-slate-800 text-xs uppercase tracking-wide mb-2">ฐานข้อมูลที่เก็บ (LocalStorage)</h3>
+                            <div class="flex flex-wrap gap-1.5">
+                                <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-[11px] font-medium">ชื่อรายการงาน</span>
+                                <span class="px-2.5 py-1 rounded-lg bg-purple-50 text-purple-700 text-[11px] font-medium">รายละเอียดงาน</span>
+                                <span class="px-2.5 py-1 rounded-lg bg-pink-50 text-pink-700 text-[11px] font-medium">วันที่กำหนดส่ง</span>
+                                <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-[11px] font-medium">สถานะของงาน</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="border-slate-100">
+
+                    <!-- 6 Workflow Steps -->
+                    <div>
+                        <h3 class="font-bold text-slate-800 text-xs uppercase tracking-wide mb-2.5 flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-lg bg-pink-50 text-pink-600 inline-flex items-center justify-center">
+                                <i class="fa-solid fa-diagram-project text-xs"></i>
+                            </span>
+                            ขั้นตอนการทำงานของแอป (6 ขั้นตอน)
+                        </h3>
+                        <ol class="space-y-2 text-xs text-slate-600">
+                            <li class="flex items-center gap-2.5 bg-slate-50 px-3 py-2 rounded-xl">
+                                <span class="w-5 h-5 rounded-full grad-purple-pink text-white text-[10px] font-bold flex items-center justify-center flex-shrink-0">1</span>
+                                เปิดแอปพลิเคชัน
+                            </li>
+                            <li class="flex items-center gap-2.5 bg-slate-50 px-3 py-2 rounded-xl">
+                                <span class="w-5 h-5 rounded-full grad-purple-pink text-white text-[10px] font-bold flex items-center justify-center flex-shrink-0">2</span>
+                                เพิ่มรายการงานที่ต้องทำ
+                            </li>
+                            <li class="flex items-center gap-2.5 bg-slate-50 px-3 py-2 rounded-xl">
+                                <span class="w-5 h-5 rounded-full grad-purple-pink text-white text-[10px] font-bold flex items-center justify-center flex-shrink-0">3</span>
+                                บันทึกรายละเอียดและวันกำหนดส่ง
+                            </li>
+                            <li class="flex items-center gap-2.5 bg-slate-50 px-3 py-2 rounded-xl">
+                                <span class="w-5 h-5 rounded-full grad-purple-pink text-white text-[10px] font-bold flex items-center justify-center flex-shrink-0">4</span>
+                                แสดงรายการงานทั้งหมด
+                            </li>
+                            <li class="flex items-center gap-2.5 bg-slate-50 px-3 py-2 rounded-xl">
+                                <span class="w-5 h-5 rounded-full grad-purple-pink text-white text-[10px] font-bold flex items-center justify-center flex-shrink-0">5</span>
+                                สามารถแก้ไขหรือลบงานได้
+                            </li>
+                            <li class="flex items-center gap-2.5 bg-slate-50 px-3 py-2 rounded-xl">
+                                <span class="w-5 h-5 rounded-full grad-purple-pink text-white text-[10px] font-bold flex items-center justify-center flex-shrink-0">6</span>
+                                ทำเครื่องหมายเมื่องานเสร็จแล้ว
+                            </li>
+                        </ol>
+                    </div>
+                </section>
+
+                <!-- Restore Sample Data Button -->
+                <div class="pt-1 pb-2 text-center">
+                    <button type="button" id="reset-sample-btn"
+                        class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-purple-200 text-purple-600 text-xs font-medium shadow-sm hover:bg-purple-50 active:scale-95 transition">
+                        <i class="fa-solid fa-rotate-left"></i>
+                        รีเซ็ตข้อมูลตัวอย่าง
+                    </button>
+                </div>
+            </main>
+        </div>
+
+        <!-- Floating Action Button (FAB) -->
+        <button type="button" id="fab-add-btn" aria-label="เพิ่มรายการงานใหม่"
+            class="absolute bottom-20 right-5 z-30 w-14 h-14 rounded-full grad-purple-pink text-white shadow-xl shadow-purple-500/35 flex items-center justify-center text-2xl active:scale-90 hover:brightness-105 transition border-2 border-white">
+            <i class="fa-solid fa-plus"></i>
+        </button>
+
+        <!-- Bottom Navigation Bar (3 Tabs) -->
+        <nav aria-label="เมนูหลักด้านล่าง" class="bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-4 py-2 flex items-center justify-around z-20 shadow-[0_-4px_20px_rgba(0,0,0,0.04)]">
+            <button type="button" data-nav="home" class="nav-btn flex flex-col items-center justify-center py-1 px-4 rounded-2xl text-purple-600 transition">
+                <i class="fa-solid fa-house text-lg mb-0.5"></i>
+                <span class="text-[11px] font-semibold">หน้าหลัก</span>
+            </button>
+            <button type="button" data-nav="all" class="nav-btn flex flex-col items-center justify-center py-1 px-4 rounded-2xl text-slate-400 transition">
+                <i class="fa-solid fa-list-check text-lg mb-0.5"></i>
+                <span class="text-[11px] font-medium">งานทั้งหมด</span>
+            </button>
+            <button type="button" data-nav="about" class="nav-btn flex flex-col items-center justify-center py-1 px-4 rounded-2xl text-slate-400 transition">
+                <i class="fa-solid fa-circle-info text-lg mb-0.5"></i>
+                <span class="text-[11px] font-medium">เกี่ยวกับ</span>
+            </button>
+        </nav>
+
+        <!-- Bottom Sheet Modal: Add / Edit Task -->
+        <div id="task-modal" class="absolute inset-0 z-40 hidden items-end justify-center bg-slate-900/50 backdrop-blur-[2px]">
+            <div class="sheet-animate bg-white w-full rounded-t-[2rem] shadow-2xl overflow-hidden max-h-[90%] flex flex-col">
+                <!-- Drag Handle -->
+                <div class="pt-3 pb-1 flex justify-center">
+                    <div class="w-12 h-1.5 rounded-full bg-slate-200"></div>
+                </div>
+
+                <!-- Modal Header -->
+                <div class="px-6 py-3 flex items-center justify-between border-b border-slate-100">
+                    <h3 id="modal-title" class="text-base font-bold text-slate-800 flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-xl grad-purple-pink text-white inline-flex items-center justify-center text-sm">
+                            <i class="fa-solid fa-plus"></i>
+                        </span>
+                        <span>เพิ่มรายการงานใหม่</span>
+                    </h3>
+                    <button type="button" id="close-task-modal" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center hover:bg-slate-200 transition">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <!-- Modal Form -->
+                <form id="task-form" class="p-6 space-y-4 overflow-y-auto">
+                    <input type="hidden" id="form-task-id">
+
+                    <!-- Task Title -->
+                    <div>
+                        <label for="form-task-title" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                            ชื่อรายการงาน <span class="text-rose-500">*</span>
+                        </label>
+                        <input type="text" id="form-task-title" required
+                            placeholder="เช่น ส่งใบงานฐานข้อมูล, อ่านหนังสือสอบ..."
+                            class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm transition">
+                    </div>
+
+                    <!-- Task Description -->
+                    <div>
+                        <label for="form-task-desc" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                            รายละเอียดงาน
+                        </label>
+                        <textarea id="form-task-desc" rows="3"
+                            placeholder="ระบุรายละเอียดเพิ่มเติมของงาน..."
+                            class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm resize-none transition"></textarea>
+                    </div>
+
+                    <!-- Due Date & Status -->
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label for="form-task-date" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                วันที่กำหนดส่ง <span class="text-rose-500">*</span>
+                            </label>
+                            <input type="date" id="form-task-date" required
+                                class="w-full px-3 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm transition">
+                        </div>
+                        <div>
+                            <label for="form-task-status" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                สถานะของงาน
+                            </label>
+                            <select id="form-task-status"
+                                class="w-full px-3 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm transition">
+                                <option value="pending">กำลังทำ</option>
+                                <option value="completed">เสร็จแล้ว</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Form Buttons -->
+                    <div class="flex gap-3 pt-2">
+                        <button type="button" id="cancel-task-modal"
+                            class="flex-1 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">
+                            ยกเลิก
+                        </button>
+                        <button type="submit"
+                            class="flex-1 py-3 rounded-2xl grad-purple-pink text-white text-sm font-semibold shadow-lg shadow-purple-500/25 active:scale-95 transition">
+                            บันทึกงาน
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Custom Confirmation Modal: Delete Task -->
+        <div id="delete-modal" class="absolute inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-[2px] p-5">
+            <div class="card-animate bg-white rounded-3xl p-6 w-full max-w-xs text-center shadow-2xl">
+                <div class="w-14 h-14 mx-auto mb-3 rounded-full bg-rose-100 text-rose-500 flex items-center justify-center">
+                    <i class="fa-solid fa-trash-can text-2xl"></i>
+                </div>
+                <h3 class="text-base font-bold text-slate-800">ยืนยันการลบงาน</h3>
+                <p class="text-xs text-slate-500 mt-1.5 mb-5 leading-relaxed">
+                    ต้องการลบรายการ "<span id="delete-task-title" class="font-semibold text-slate-700"></span>" ใช่หรือไม่?
+                </p>
+                <div class="flex gap-2.5">
+                    <button type="button" id="cancel-delete-btn"
+                        class="flex-1 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+                        ยกเลิก
+                    </button>
+                    <button type="button" id="confirm-delete-btn"
+                        class="flex-1 py-2.5 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-semibold shadow-md transition">
+                        ลบรายการ
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Notification (inside app shell) -->
+        <div id="toast" class="absolute top-5 left-1/2 -translate-x-1/2 z-50 -translate-y-16 opacity-0 transition-all duration-300 pointer-events-none w-[90%] max-w-xs">
+            <div class="bg-slate-900/90 backdrop-blur-md text-white px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-2.5 text-xs font-medium justify-center">
+                <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400"></i>
+                <span id="toast-text">บันทึกเรียบร้อยแล้ว</span>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Storage Key for localStorage database
+        const STORAGE_KEY = 'todo_mobile_app_theeraphon_v2';
+
+        // App State
+        let tasks = [];
+        let activeTab = 'home';
+        let homeFilter = 'all';
+        let allFilter = 'all';
+        let searchQuery = '';
+        let deleteTargetId = null;
+        let toastTimer = null;
+
+        // DOM References
+        const tabHome = document.getElementById('tab-home');
+        const tabAll = document.getElementById('tab-all');
+        const tabAbout = document.getElementById('tab-about');
+        const headerProgressCard = document.getElementById('header-progress-card');
+        const scrollContainer = document.getElementById('app-scroll-container');
+
+        const statTotal = document.getElementById('stat-total');
+        const statPending = document.getElementById('stat-pending');
+        const statCompleted = document.getElementById('stat-completed');
+        const homeCardPending = document.getElementById('home-card-pending');
+        const homeCardCompleted = document.getElementById('home-card-completed');
+        const progressPercent = document.getElementById('progress-percent');
+        const progressBarFill = document.getElementById('progress-bar-fill');
+
+        const homeTaskList = document.getElementById('home-task-list');
+        const homeEmptyState = document.getElementById('home-empty-state');
+        const allTaskList = document.getElementById('all-task-list');
+        const allEmptyState = document.getElementById('all-empty-state');
+        const allCountBadge = document.getElementById('all-count-badge');
+
+        const searchInput = document.getElementById('search-input');
+        const clearSearchBtn = document.getElementById('clear-search-btn');
+
+        // Task Modal Elements
+        const taskModal = document.getElementById('task-modal');
+        const modalTitle = document.getElementById('modal-title');
+        const taskForm = document.getElementById('task-form');
+        const formTaskId = document.getElementById('form-task-id');
+        const formTaskTitle = document.getElementById('form-task-title');
+        const formTaskDesc = document.getElementById('form-task-desc');
+        const formTaskDate = document.getElementById('form-task-date');
+        const formTaskStatus = document.getElementById('form-task-status');
+
+        // Delete Modal Elements
+        const deleteModal = document.getElementById('delete-modal');
+        const deleteTaskTitle = document.getElementById('delete-task-title');
+
+        // Sample Thai tasks for first load or reset
+        function getSampleTasks() {
+            const today = new Date();
+            const tomorrow = new Date(today);
+            tomorrow.setDate(today.getDate() + 1);
+            const nextThreeDays = new Date(today);
+            nextThreeDays.setDate(today.getDate() + 3);
+            const iso = (d) => d.toISOString().split('T')[0];
+
+            return [
+                {
+                    id: 'sample-1',
+                    title: 'ส่งใบงานออกแบบแอปและฐานข้อมูล',
+                    description: 'ตรวจสอบรายละเอียดแอป To-do List ชื่อผู้พัฒนา และขั้นตอนการทำงานทั้ง 6 ขั้นตอนก่อนส่งอาจารย์',
+                    dueDate: iso(today),
+                    status: 'pending'
+                },
+                {
+                    id: 'sample-2',
+                    title: 'ทบทวนบทเรียนวิชาฐานข้อมูล',
+                    description: 'อ่านสรุปเรื่องโครงสร้างตาราง การออกแบบฟิลด์ข้อมูล และการใช้งาน LocalStorage เบื้องต้น',
+                    dueDate: iso(nextThreeDays),
+                    status: 'pending'
+                },
+                {
+                    id: 'sample-3',
+                    title: 'ออกแบบหน้าตาแอปพลิเคชันสีสันสดใส',
+                    description: 'เลือกโทนสีม่วง-ชมพู-ฟ้า ฟอนต์ Prompt และวางปุ่ม Navigation ด้านล่างให้ใช้งานสะดวกบนมือถือ',
+                    dueDate: iso(tomorrow),
+                    status: 'completed'
+                }
+            ];
+        }
+
+        // Load tasks from localStorage
+        function loadTasks() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    tasks = Array.isArray(parsed) ? parsed : getSampleTasks();
+                } else {
+                    tasks = getSampleTasks();
+                    saveTasks();
+                }
+            } catch (err) {
+                console.error('Error loading tasks:', err);
+                tasks = getSampleTasks();
+            }
+        }
+
+        // Save tasks to localStorage
+        function saveTasks() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+            } catch (err) {
+                console.error('Error saving tasks:', err);
+            }
+        }
+
+        // Format ISO date to Thai readable format
+        function formatThaiDate(dateStr) {
+            if (!dateStr) return '-';
+            const d = new Date(dateStr + 'T00:00:00');
+            if (isNaN(d.getTime())) return dateStr;
+            return d.toLocaleDateString('th-TH', {
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric'
+            });
+        }
+
+        // Escape HTML to prevent XSS
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str || '';
+            return div.innerHTML;
+        }
+
+        // Show Toast message inside the mobile shell
+        function showToast(message, iconClass = 'fa-circle-check text-emerald-400') {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-text').textContent = message;
+            document.getElementById('toast-icon').className = `fa-solid ${iconClass}`;
+
+            toast.classList.remove('-translate-y-16', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('-translate-y-16', 'opacity-0');
+            }, 2200);
+        }
+
+        // Build HTML for a single task card
+        function createTaskCardHtml(task) {
+            const isDone = task.status === 'completed';
+            const borderColor = isDone ? 'border-l-teal-500' : 'border-l-orange-500';
+            const badgeClass = isDone
+                ? 'bg-emerald-100 text-emerald-700'
+                : 'bg-amber-100 text-amber-700';
+            const badgeText = isDone ? 'เสร็จแล้ว' : 'กำลังทำ';
+
+            return `
+                <article class="card-animate bg-white rounded-2xl p-3.5 shadow-sm border border-slate-100 border-l-4 ${borderColor} ${isDone ? 'opacity-85' : ''}">
+                    <div class="flex items-start gap-3">
+                        <!-- Circular Checkbox -->
+                        <button type="button" onclick="toggleTask('${task.id}')"
+                            aria-label="สลับสถานะงาน"
+                            class="mt-0.5 w-6 h-6 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition ${isDone ? 'bg-teal-500 border-teal-500 text-white check-pop' : 'border-slate-300 text-transparent hover:border-purple-500'}">
+                            <i class="fa-solid fa-check text-[10px]"></i>
+                        </button>
+
+                        <!-- Content -->
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-start justify-between gap-2">
+                                <h3 class="text-sm font-semibold leading-snug break-words ${isDone ? 'line-through text-slate-400' : 'text-slate-800'}">
+                                    ${escapeHtml(task.title)}
+                                </h3>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold whitespace-nowrap ${badgeClass}">
+                                    ${badgeText}
+                                </span>
+                            </div>
+
+                            ${task.description ? `
+                                <p class="text-xs mt-1 leading-relaxed break-words ${isDone ? 'line-through text-slate-400' : 'text-slate-500'}">
+                                    ${escapeHtml(task.description)}
+                                </p>
+                            ` : ''}
+
+                            <!-- Footer row: Date & Actions -->
+                            <div class="mt-2.5 flex items-center justify-between gap-2">
+                                <span class="inline-flex items-center gap-1.5 text-[11px] font-medium ${isDone ? 'text-slate-400' : 'text-purple-600'}">
+                                    <i class="fa-regular fa-calendar-days"></i>
+                                    ${formatThaiDate(task.dueDate)}
+                                </span>
+
+                                <div class="flex items-center gap-1.5">
+                                    <button type="button" onclick="openEditModal('${task.id}')"
+                                        class="px-2.5 py-1 rounded-lg bg-purple-50 text-purple-600 hover:bg-purple-100 text-[11px] font-medium transition flex items-center gap-1">
+                                        <i class="fa-solid fa-pen"></i> แก้ไข
+                                    </button>
+                                    <button type="button" onclick="openDeleteModal('${task.id}')"
+                                        class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-500 hover:bg-rose-100 text-[11px] font-medium transition flex items-center gap-1">
+                                        <i class="fa-solid fa-trash-can"></i> ลบ
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            `;
+        }
+
+        // Update Dashboard statistics & progress bar
+        function updateStats() {
+            const total = tasks.length;
+            const completed = tasks.filter(t => t.status === 'completed').length;
+            const pending = total - completed;
+            const percent = total === 0 ? 0 : Math.round((completed / total) * 100);
+
+            statTotal.textContent = total;
+            statPending.textContent = pending;
+            statCompleted.textContent = completed;
+            homeCardPending.textContent = pending;
+            homeCardCompleted.textContent = completed;
+
+            progressPercent.textContent = `${percent}%`;
+            progressBarFill.style.width = `${percent}%`;
+        }
+
+        // Update filter chip active styles
+        function updateChipStyles(selector, attr, activeValue) {
+            document.querySelectorAll(selector).forEach(btn => {
+                if (btn.getAttribute(attr) === activeValue) {
+                    btn.className = btn.className
+                        .replace(/bg-white|text-slate-600|border|border-slate-200/g, '')
+                        .trim() + ' bg-purple-600 text-white shadow-sm';
+                } else {
+                    btn.className = btn.className
+                        .replace(/bg-purple-600|text-white|shadow-sm/g, '')
+                        .trim() + ' bg-white text-slate-600 border border-slate-200';
+                }
+            });
+        }
+
+        // Render both Home and All Tasks views
+        function render() {
+            updateStats();
+
+            // 1. Render Home list
+            const homeFiltered = tasks.filter(t => homeFilter === 'all' || t.status === homeFilter);
+            if (homeFiltered.length === 0) {
+                homeTaskList.innerHTML = '';
+                homeEmptyState.classList.remove('hidden');
+            } else {
+                homeEmptyState.classList.add('hidden');
+                homeTaskList.innerHTML = homeFiltered.map(createTaskCardHtml).join('');
+            }
+
+            // 2. Render All Tasks list (with search)
+            const q = searchQuery.trim().toLowerCase();
+            const allFiltered = tasks.filter(t => {
+                const matchStatus = allFilter === 'all' || t.status === allFilter;
+                const matchText = !q ||
+                    t.title.toLowerCase().includes(q) ||
+                    (t.description && t.description.toLowerCase().includes(q));
+                return matchStatus && matchText;
+            });
+
+            allCountBadge.textContent = `${allFiltered.length} รายการ`;
+
+            if (allFiltered.length === 0) {
+                allTaskList.innerHTML = '';
+                allEmptyState.classList.remove('hidden');
+            } else {
+                allEmptyState.classList.add('hidden');
+                allTaskList.innerHTML = allFiltered.map(createTaskCardHtml).join('');
+            }
+        }
+
+        // Switch Bottom Navigation Tabs
+        window.switchTab = function(tabName, optionalAllFilter = null) {
+            activeTab = tabName;
+
+            tabHome.classList.toggle('hidden', tabName !== 'home');
+            tabAll.classList.toggle('hidden', tabName !== 'all');
+            tabAbout.classList.toggle('hidden', tabName !== 'about');
+            headerProgressCard.classList.toggle('hidden', tabName !== 'home');
+
+            if (tabName === 'all' && optionalAllFilter) {
+                allFilter = optionalAllFilter;
+                updateChipStyles('.all-chip', 'data-all-filter', allFilter);
+                render();
+            }
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const isActive = btn.dataset.nav === tabName;
+                btn.classList.toggle('text-purple-600', isActive);
+                btn.classList.toggle('text-slate-400', !isActive);
+                btn.querySelector('span').classList.toggle('font-semibold', isActive);
+                btn.querySelector('span').classList.toggle('font-medium', !isActive);
+            });
+
+            scrollContainer.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        // Open Add Task Bottom Sheet
+        function openAddModal() {
+            modalTitle.innerHTML = `
+                <span class="w-8 h-8 rounded-xl grad-purple-pink text-white inline-flex items-center justify-center text-sm">
+                    <i class="fa-solid fa-plus"></i>
+                </span>
+                <span>เพิ่มรายการงานใหม่</span>
+            `;
+            taskForm.reset();
+            formTaskId.value = '';
+            formTaskDate.value = new Date().toISOString().split('T')[0];
+            formTaskStatus.value = 'pending';
+
+            taskModal.classList.remove('hidden');
+            taskModal.classList.add('flex');
+        }
+
+        // Open Edit Task Bottom Sheet
+        window.openEditModal = function(id) {
+            const task = tasks.find(t => t.id === id);
+            if (!task) return;
+
+            modalTitle.innerHTML = `
+                <span class="w-8 h-8 rounded-xl grad-teal-blue text-white inline-flex items-center justify-center text-sm">
+                    <i class="fa-solid fa-pen"></i>
+                </span>
+                <span>แก้ไขรายการงาน</span>
+            `;
+            formTaskId.value = task.id;
+            formTaskTitle.value = task.title;
+            formTaskDesc.value = task.description || '';
+            formTaskDate.value = task.dueDate;
+            formTaskStatus.value = task.status;
+
+            taskModal.classList.remove('hidden');
+            taskModal.classList.add('flex');
+        };
+
+        function closeTaskModal() {
+            taskModal.classList.add('hidden');
+            taskModal.classList.remove('flex');
+        }
+
+        // Save Add/Edit Form
+        taskForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const id = formTaskId.value;
+            const title = formTaskTitle.value.trim();
+            const description = formTaskDesc.value.trim();
+            const dueDate = formTaskDate.value;
+            const status = formTaskStatus.value;
+
+            if (!title || !dueDate) return;
+
+            if (id) {
+                const idx = tasks.findIndex(t => t.id === id);
+                if (idx !== -1) {
+                    tasks[idx] = { ...tasks[idx], title, description, dueDate, status };
+                    showToast('แก้ไขรายการงานเรียบร้อยแล้ว');
+                }
+            } else {
+                tasks.unshift({
+                    id: 'task-' + Date.now(),
+                    title,
+                    description,
+                    dueDate,
+                    status
+                });
+                showToast('เพิ่มรายการงานใหม่แล้ว!');
+            }
+
+            saveTasks();
+            render();
+            closeTaskModal();
+        });
+
+        // Toggle Task Complete / Pending
+        window.toggleTask = function(id) {
+            const task = tasks.find(t => t.id === id);
+            if (!task) return;
+            task.status = task.status === 'completed' ? 'pending' : 'completed';
+            saveTasks();
+            render();
+            if (task.status === 'completed') {
+                showToast('เยี่ยมเลย! ทำงานเสร็จแล้ว', 'fa-circle-check text-emerald-400');
+            } else {
+                showToast('เปลี่ยนเป็นกำลังทำ', 'fa-clock text-amber-400');
+            }
+        };
+
+        // Delete Modal Handlers
+        window.openDeleteModal = function(id) {
+            const task = tasks.find(t => t.id === id);
+            if (!task) return;
+            deleteTargetId = id;
+            deleteTaskTitle.textContent = task.title;
+            deleteModal.classList.remove('hidden');
+            deleteModal.classList.add('flex');
+        };
+
+        function closeDeleteModal() {
+            deleteTargetId = null;
+            deleteModal.classList.add('hidden');
+            deleteModal.classList.remove('flex');
+        }
+
+        document.getElementById('cancel-delete-btn').addEventListener('click', closeDeleteModal);
+        document.getElementById('confirm-delete-btn').addEventListener('click', () => {
+            if (!deleteTargetId) return;
+            tasks = tasks.filter(t => t.id !== deleteTargetId);
+            saveTasks();
+            render();
+            closeDeleteModal();
+            showToast('ลบรายการงานเรียบร้อยแล้ว', 'fa-trash-can text-rose-400');
+        });
+
+        // Reset Sample Data Button in About Tab
+        document.getElementById('reset-sample-btn').addEventListener('click', () => {
+            tasks = getSampleTasks();
+            saveTasks();
+            render();
+            showToast('รีเซ็ตข้อมูลตัวอย่างแล้ว', 'fa-rotate-left text-sky-400');
+        });
+
+        // Wire up Navigation, FAB, Modals, Chips, and Search
+        document.getElementById('fab-add-btn').addEventListener('click', openAddModal);
+        document.getElementById('close-task-modal').addEventListener('click', closeTaskModal);
+        document.getElementById('cancel-task-modal').addEventListener('click', closeTaskModal);
+
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.nav));
+        });
+
+        document.querySelectorAll('.home-chip').forEach(btn => {
+            btn.addEventListener('click', () => {
+                homeFilter = btn.dataset.homeFilter;
+                updateChipStyles('.home-chip', 'data-home-filter', homeFilter);
+                render();
+            });
+        });
+
+        document.querySelectorAll('.all-chip').forEach(btn => {
+            btn.addEventListener('click', () => {
+                allFilter = btn.dataset.allFilter;
+                updateChipStyles('.all-chip', 'data-all-filter', allFilter);
+                render();
+            });
+        });
+
+        searchInput.addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            clearSearchBtn.classList.toggle('hidden', !searchQuery);
+            render();
+        });
+
+        clearSearchBtn.addEventListener('click', () => {
+            searchInput.value = '';
+            searchQuery = '';
+            clearSearchBtn.classList.add('hidden');
+            render();
+        });
+
+        // Initialize app on load
+        window.addEventListener('DOMContentLoaded', () => {
+            loadTasks();
+            render();
+        });
+    </script>
+</body>
+</html>
